@@ -86,12 +86,11 @@ erDiagram
     SESSION_PARTICIPANT {
         int session_id PK, FK
         int student_id PK, FK
-        text attendance
         int applied_rate_id FK
         time recorded_at
     }
     SESSION_HISTORY {
-        bigint history_id PK
+        int history_id PK
         int session_id FK
         text event_type
         time old_starts_at

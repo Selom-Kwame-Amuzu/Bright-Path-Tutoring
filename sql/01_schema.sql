@@ -22,17 +22,12 @@ DROP TABLE IF EXISTS guardian CASCADE;
 DROP TABLE IF EXISTS student CASCADE;
 
 DROP TYPE IF EXISTS session_event_type CASCADE;
-DROP TYPE IF EXISTS attendance_status CASCADE;
 DROP TYPE IF EXISTS session_status CASCADE;
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TYPE session_status AS ENUM (
     'SCHEDULED', 'COMPLETED', 'NO_SHOW', 'CANCELLED'
-);
-
-CREATE TYPE attendance_status AS ENUM (
-    'SCHEDULED', 'ATTENDED', 'NO_SHOW', 'CANCELLED'
 );
 
 CREATE TYPE session_event_type AS ENUM (
@@ -141,7 +136,6 @@ CREATE INDEX ix_session_tutor     ON session (tutor_id, starts_at);
 CREATE TABLE session_participant (
     session_id      integer NOT NULL REFERENCES session(session_id) ON DELETE CASCADE,
     student_id      integer NOT NULL REFERENCES student(student_id) ON DELETE RESTRICT,
-    attendance      attendance_status NOT NULL,
     applied_rate_id integer,
     recorded_at     timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (session_id, student_id),
@@ -153,6 +147,9 @@ CREATE TABLE session_participant (
 
 COMMENT ON CONSTRAINT participant_rate_belongs_to_student ON session_participant IS
     'The applied rate must belong to the participating student and cannot be deleted.';
+
+COMMENT ON TABLE session_participant IS
+    'Links students to a session. Session outcome lives on session.status (single source of truth).';
 
 CREATE INDEX ix_participant_student ON session_participant (student_id);
 

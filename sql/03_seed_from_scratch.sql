@@ -238,17 +238,13 @@ ORDER BY m.session_id;
 
 -- ----------------------------------------------------------------------------
 -- Participants, with the rate that was in force on the session date
+-- (session.status is the single source of truth for outcome)
 -- ----------------------------------------------------------------------------
 
 INSERT INTO session_participant
-    (session_id, student_id, attendance, applied_rate_id)
+    (session_id, student_id, applied_rate_id)
 SELECT m.session_id,
        s.student_id,
-       CASE m.status
-           WHEN 'COMPLETED' THEN 'ATTENDED'
-           WHEN 'NO_SHOW'   THEN 'NO_SHOW'
-           WHEN 'CANCELLED' THEN 'CANCELLED'
-       END::attendance_status,
        rate.rate_id
 FROM session_map m
 JOIN student s ON s.full_name = m.student_name
