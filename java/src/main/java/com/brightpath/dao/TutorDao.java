@@ -2,7 +2,6 @@ package com.brightpath.dao;
 
 import com.brightpath.model.Tutor;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,13 +13,13 @@ import java.util.Optional;
  */
 public interface TutorDao {
 
-    Tutor create(String fullName, String email) throws SQLException;
+    Tutor create(String fullName, String email);
 
-    Optional<Tutor> findById(int tutorId) throws SQLException;
+    Optional<Tutor> findById(int tutorId);
 
-    List<Tutor> findAll() throws SQLException;
+    List<Tutor> findAll();
 
-    boolean update(Tutor tutor) throws SQLException;
+    boolean update(Tutor tutor);
 
-    boolean delete(int tutorId) throws SQLException;
+    boolean delete(int tutorId);
 }

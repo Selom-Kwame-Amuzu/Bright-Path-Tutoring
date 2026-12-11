@@ -2,7 +2,6 @@ package com.brightpath.dao;
 
 import com.brightpath.model.Student;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,13 +13,13 @@ import java.util.Optional;
  */
 public interface StudentDao {
 
-    Student create(String fullName) throws SQLException;
+    Student create(String fullName);
 
-    Optional<Student> findById(int studentId) throws SQLException;
+    Optional<Student> findById(int studentId);
 
-    List<Student> findAll() throws SQLException;
+    List<Student> findAll();
 
-    boolean update(Student student) throws SQLException;
+    boolean update(Student student);
 
-    boolean delete(int studentId) throws SQLException;
+    boolean delete(int studentId);
 }

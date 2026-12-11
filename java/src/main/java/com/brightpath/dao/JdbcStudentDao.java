@@ -1,8 +1,8 @@
 package com.brightpath.dao;
 
-import com.brightpath.db.Database;
 import com.brightpath.model.Student;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,88 +12,98 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * JDBC implementation of {@link StudentDao}. Every statement is parameterized,
- * and every JDBC resource is closed with try-with-resources.
+ * JDBC implementation of {@link StudentDao}.
+ * Every statement is parameterized, and every JDBC resource
+ * is closed with try-with-resources.
  */
 public final class JdbcStudentDao implements StudentDao {
 
-    private static final String COLUMNS =
-            "student_id, full_name, is_active, created_at";
+    private final DataSource dataSource;
 
-    private static final String INSERT =
-            "INSERT INTO student (full_name) VALUES (?) RETURNING " + COLUMNS;
-
-    private static final String SELECT_BY_ID =
-            "SELECT " + COLUMNS + " FROM student WHERE student_id = ?";
-
-    private static final String SELECT_ALL =
-            "SELECT " + COLUMNS + " FROM student ORDER BY student_id";
-
-    private static final String UPDATE =
-            "UPDATE student SET full_name = ?, is_active = ? WHERE student_id = ?";
-
-    private static final String DELETE =
-            "DELETE FROM student WHERE student_id = ?";
-
-    private final Database database;
-
-    public JdbcStudentDao(Database database) {
-        this.database = database;
+    public JdbcStudentDao(DataSource dataSource) {
+        this.dataSource = java.util.Objects.requireNonNull(
+                dataSource,
+                "dataSource must not be null"
+        );
     }
 
     @Override
-    public Student create(String fullName) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(INSERT)) {
+    public Student create(String fullName) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(StudentSql.INSERT)) {
+
             ps.setString(1, fullName);
+
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                if (!rs.next()) {
+                    throw new DataAccessException("Creating student returned no row.");
+                }
+
                 return map(rs);
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to create student.", e);
         }
     }
 
     @Override
-    public Optional<Student> findById(int studentId) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(SELECT_BY_ID)) {
+    public Optional<Student> findById(int studentId) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(StudentSql.SELECT_BY_ID)) {
+
             ps.setInt(1, studentId);
+
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to find student by ID.", e);
         }
     }
 
     @Override
-    public List<Student> findAll() throws SQLException {
+    public List<Student> findAll() {
         List<Student> result = new ArrayList<>();
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(SELECT_ALL);
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(StudentSql.SELECT_ALL);
              ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
                 result.add(map(rs));
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to retrieve students.", e);
         }
+
         return result;
     }
 
     @Override
-    public boolean update(Student student) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(UPDATE)) {
+    public boolean update(Student student) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(StudentSql.UPDATE)) {
+
             ps.setString(1, student.fullName());
             ps.setBoolean(2, student.active());
             ps.setInt(3, student.studentId());
+
             return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to update student.", e);
         }
     }
 
     @Override
-    public boolean delete(int studentId) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(DELETE)) {
+    public boolean delete(int studentId) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(StudentSql.DELETE)) {
+
             ps.setInt(1, studentId);
+
             return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to delete student.", e);
         }
     }
 

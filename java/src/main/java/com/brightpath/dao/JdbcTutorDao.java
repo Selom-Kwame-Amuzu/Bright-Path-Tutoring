@@ -1,14 +1,15 @@
 package com.brightpath.dao;
 
-import com.brightpath.db.Database;
 import com.brightpath.model.Tutor;
 
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -17,85 +18,94 @@ import java.util.Optional;
  */
 public final class JdbcTutorDao implements TutorDao {
 
-    private static final String COLUMNS =
-            "tutor_id, full_name, email, is_active";
+    private final DataSource dataSource;
 
-    private static final String INSERT =
-            "INSERT INTO tutor (full_name, email) VALUES (?, ?) RETURNING " + COLUMNS;
-
-    private static final String SELECT_BY_ID =
-            "SELECT " + COLUMNS + " FROM tutor WHERE tutor_id = ?";
-
-    private static final String SELECT_ALL =
-            "SELECT " + COLUMNS + " FROM tutor ORDER BY tutor_id";
-
-    private static final String UPDATE =
-            "UPDATE tutor SET full_name = ?, email = ?, is_active = ? WHERE tutor_id = ?";
-
-    private static final String DELETE =
-            "DELETE FROM tutor WHERE tutor_id = ?";
-
-    private final Database database;
-
-    public JdbcTutorDao(Database database) {
-        this.database = database;
+    public JdbcTutorDao(DataSource dataSource) {
+        this.dataSource = Objects.requireNonNull(
+                dataSource,
+                "dataSource must not be null"
+        );
     }
 
     @Override
-    public Tutor create(String fullName, String email) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(INSERT)) {
+    public Tutor create(String fullName, String email) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(TutorSql.INSERT)) {
+
             ps.setString(1, fullName);
             ps.setString(2, email);
+
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
+                if (!rs.next()) {
+                    throw new DataAccessException("Creating tutor returned no row.");
+                }
+
                 return map(rs);
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to create tutor.", e);
         }
     }
 
     @Override
-    public Optional<Tutor> findById(int tutorId) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(SELECT_BY_ID)) {
+    public Optional<Tutor> findById(int tutorId) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(TutorSql.SELECT_BY_ID)) {
+
             ps.setInt(1, tutorId);
+
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to find tutor by ID.", e);
         }
     }
 
     @Override
-    public List<Tutor> findAll() throws SQLException {
+    public List<Tutor> findAll() {
         List<Tutor> result = new ArrayList<>();
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(SELECT_ALL);
+
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(TutorSql.SELECT_ALL);
              ResultSet rs = ps.executeQuery()) {
+
             while (rs.next()) {
                 result.add(map(rs));
             }
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to retrieve tutors.", e);
         }
+
         return result;
     }
 
     @Override
-    public boolean update(Tutor tutor) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(UPDATE)) {
+    public boolean update(Tutor tutor) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(TutorSql.UPDATE)) {
+
             ps.setString(1, tutor.fullName());
             ps.setString(2, tutor.email());
             ps.setBoolean(3, tutor.active());
             ps.setInt(4, tutor.tutorId());
+
             return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to update tutor.", e);
         }
     }
 
     @Override
-    public boolean delete(int tutorId) throws SQLException {
-        try (Connection conn = database.connect();
-             PreparedStatement ps = conn.prepareStatement(DELETE)) {
+    public boolean delete(int tutorId) {
+        try (Connection conn = dataSource.getConnection();
+             PreparedStatement ps = conn.prepareStatement(TutorSql.DELETE)) {
+
             ps.setInt(1, tutorId);
+
             return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DataAccessException("Failed to delete tutor.", e);
         }
     }
 
