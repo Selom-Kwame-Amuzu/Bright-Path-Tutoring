@@ -50,8 +50,8 @@ CREATE TABLE guardian (
 );
 
 CREATE TABLE student_guardian (
-    student_id   integer NOT NULL REFERENCES student(student_id) ON DELETE CASCADE,
-    guardian_id  integer NOT NULL REFERENCES guardian(guardian_id) ON DELETE CASCADE,
+    student_id   integer NOT NULL REFERENCES student(student_id) ON DELETE RESTRICT,
+    guardian_id  integer NOT NULL REFERENCES guardian(guardian_id) ON DELETE RESTRICT,
     relationship text,
     is_primary   boolean NOT NULL DEFAULT false,
     is_billing   boolean NOT NULL DEFAULT false,
