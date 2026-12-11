@@ -8,7 +8,7 @@
 --   docker cp data/rate_changes.csv labdb:/tmp/brightpath/rate_changes.csv
 --
 -- Run:
---   docker exec -i labdb psql -U Postgres -d bright_path_tutoring \  -v ON_ERROR_STOP=1 < sql/02_create_test_schema_with_csv_seeded_in.sql
+--   docker exec -i labdb psql -U postgres -d bright_path_tutoring -v ON_ERROR_STOP=1 < sql/02_create_test_schema_with_csv_seeded_in.sql
 
 \set ON_ERROR_STOP on
 
