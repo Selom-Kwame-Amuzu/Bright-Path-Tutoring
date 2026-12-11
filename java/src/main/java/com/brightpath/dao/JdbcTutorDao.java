@@ -105,7 +105,7 @@ public final class JdbcTutorDao implements TutorDao {
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new DataAccessException("Failed to delete tutor.", e);
+            throw new DataAccessException("Failed to deactivate tutor.", e);
         }
     }
 

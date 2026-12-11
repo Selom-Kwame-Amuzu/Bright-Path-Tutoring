@@ -85,8 +85,8 @@ public final class JdbcStudentDao implements StudentDao {
              PreparedStatement ps = conn.prepareStatement(StudentSql.UPDATE)) {
 
             ps.setString(1, student.fullName());
-            ps.setBoolean(2, student.active());
-            ps.setInt(3, student.studentId());
+             ps.setBoolean(2, student.active());
+             ps.setInt(3, student.studentId());
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -103,7 +103,7 @@ public final class JdbcStudentDao implements StudentDao {
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new DataAccessException("Failed to delete student.", e);
+            throw new DataAccessException("Failed to deactivate student.", e);
         }
     }
 

@@ -9,16 +9,16 @@ final class StudentSql {
             "INSERT INTO student (full_name) VALUES (?) RETURNING " + COLUMNS;
 
     static final String SELECT_BY_ID =
-            "SELECT " + COLUMNS + " FROM student WHERE student_id = ?";
+            "SELECT " + COLUMNS + " FROM student WHERE student_id = ? AND is_active = TRUE";
 
     static final String SELECT_ALL =
-            "SELECT " + COLUMNS + " FROM student ORDER BY student_id";
+            "SELECT " + COLUMNS + " FROM student WHERE is_active = TRUE ORDER BY student_id";
 
     static final String UPDATE =
-            "UPDATE student SET full_name = ?, is_active = ? WHERE student_id = ?";
+            "UPDATE student SET full_name = ?, is_active = ? WHERE student_id = ? AND is_active = TRUE";
 
     static final String DELETE =
-            "DELETE FROM student WHERE student_id = ?";
+            "UPDATE student SET is_active = FALSE WHERE student_id = ? AND is_active = TRUE";
 
     private StudentSql() {
     }

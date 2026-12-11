@@ -53,7 +53,7 @@ public final class App {
         Student changed = new Student(
                 found.studentId(),
                 "Demo Student (updated)",
-                false,
+                found.active(),
                 found.createdAt()
         );
 
@@ -86,7 +86,7 @@ public final class App {
                 found.tutorId(),
                 "Demo Tutor (updated)",
                 found.email(),
-                false
+                found.active()
         );
 
         boolean updated = dao.update(changed);

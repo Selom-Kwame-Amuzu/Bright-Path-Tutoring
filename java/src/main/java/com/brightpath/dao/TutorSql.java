@@ -9,16 +9,16 @@ final class TutorSql {
             "INSERT INTO tutor (full_name, email) VALUES (?, ?) RETURNING " + COLUMNS;
 
     static final String SELECT_BY_ID =
-            "SELECT " + COLUMNS + " FROM tutor WHERE tutor_id = ?";
+            "SELECT " + COLUMNS + " FROM tutor WHERE tutor_id = ? AND is_active = TRUE";
 
     static final String SELECT_ALL =
-            "SELECT " + COLUMNS + " FROM tutor ORDER BY tutor_id";
+            "SELECT " + COLUMNS + " FROM tutor WHERE is_active = TRUE ORDER BY tutor_id";
 
     static final String UPDATE =
-            "UPDATE tutor SET full_name = ?, email = ?, is_active = ? WHERE tutor_id = ?";
+            "UPDATE tutor SET full_name = ?, email = ?, is_active = ? WHERE tutor_id = ? AND is_active = TRUE";
 
     static final String DELETE =
-            "DELETE FROM tutor WHERE tutor_id = ?";
+            "UPDATE tutor SET is_active = FALSE WHERE tutor_id = ? AND is_active = TRUE";
 
     private TutorSql() {
     }

@@ -28,13 +28,16 @@ client's import tool or with `\copy` in psql.
 
 ## Java data-access layer
 
-The JDBC code lives in `java/`. `com.brightpath.db.Database` obtains connections
-from PostgreSQL's `PGSimpleDataSource`; the defaults match the Docker setup above
-and can be overridden with `BTP_DB_URL`, `BTP_DB_USER`, and `BTP_DB_PASSWORD`.
+The JDBC code lives in `java/`. `com.brightpath.db.DatabaseDataSource` obtains
+connections from PostgreSQL's `PGSimpleDataSource` using the `DB_URL`, `DB_USER`,
+and `DB_PASSWORD` process environment variables. A `.env` file is not loaded
+automatically; configure these values in the environment used to launch the app.
 
 `StudentDao` and `TutorDao` are the data-access interfaces; `JdbcStudentDao` and
 `JdbcTutorDao` are their JDBC implementations. The demo exercises full CRUD for
-both entities and cleans up the rows it creates:
+both entities and soft-deletes the temporary rows it creates. Deleted rows are
+retained for historical references and omitted from normal DAO reads. Additional
+features are described in [`EXTRA_FEATURES.md`](./EXTRA_FEATURES.md).
 
 ```bash
 cd java
