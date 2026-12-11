@@ -1,0 +1,41 @@
+---
+title: Tutoring Management System | Conceptual ERD
+config:
+  look: classic
+  themeVariables:
+    fontFamily: Comic Sans MS
+    fontSize: 18px
+    titleFontSize: 24px
+    er:
+      entityBox: '#E8F5EE'
+      entityLabel: '#163B2C'
+      attributeBoxOdd: '#FFFFFF'
+      attributeBoxEven: '#F5FAF7'
+      attributeLabelColor: '#334155'
+      relationshipLabelBox: '#F6F8FA'
+      relationshipLabelColor: '#475569'
+      relationshipLineColor: '#64748B'
+      entityFontSize: 24px
+      relationshipFontSize: 15px
+  er:
+    minEntityWidth: 220
+    minEntityHeight: 100
+    entityPadding: 30
+    nodeSpacing: 100
+    rankSpacing: 100
+  fontFamily: Comic Sans MS
+  theme: redux-dark-color
+  layout: elk.force
+---
+erDiagram
+    direction LR
+
+    STUDENT      }|--|{ GUARDIAN        : "is cared for by"
+    TUTOR   }o--o{ SUBJECT         : "is qualified in"
+TUTOR        ||--o{ SESSION         : "delivers"
+SUBJECT      ||--o{ SESSION         : "is the topic of"
+SESSION      ||--|{ PARTICIPATION   : "includes"
+STUDENT      ||--o{ PARTICIPATION   : "participates in"
+STUDENT      ||--|{ RATE_HISTORY    : "is charged at"
+    RATE_HISTORY ||--o{ PARTICIPATION   : "is billed at (snapshot)"
+SESSION      ||--|{ SESSION_HISTORY : "has changes"

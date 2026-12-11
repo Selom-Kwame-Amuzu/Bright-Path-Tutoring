@@ -1,0 +1,120 @@
+---
+title: Tutoring Management System | Logical ERD
+config:
+  look: classic
+  themeVariables:
+    fontFamily: Comic Sans MS
+    fontSize: 20px
+    titleFontSize: 60px
+    er:
+      entityBox: '#E8F5EE'
+      entityLabel: '#163B2C'
+      attributeBoxOdd: '#FFFFFF'
+      attributeBoxEven: '#F5FAF7'
+      attributeLabelColor: '#334155'
+      relationshipLabelBox: '#F6F8FA'
+      relationshipLabelColor: '#475569'
+      relationshipLineColor: '#64748B'
+      entityFontSize: 22px
+      relationshipFontSize: 12px
+  layout: dagre
+  theme: redux-dark-color
+  fontFamily: Comic Sans MS
+  minEntityWidth: 240
+  minEntityHeight: 100
+  entityPadding: 30
+  nodeSpacing: 100
+  rankSpacing: 120
+---
+erDiagram
+    direction LR
+
+    STUDENT {
+        int student_id PK
+        text full_name
+        bool is_active
+        time created_at
+    }
+    GUARDIAN {
+        int guardian_id PK
+        text full_name
+        text phone
+        text email
+        time created_at
+    }
+    STUDENT_GUARDIAN {
+        int student_id PK, FK
+        int guardian_id PK, FK
+        text relationship
+        bool is_primary
+        bool is_billing
+    }
+    TUTOR {
+        int tutor_id PK
+        text full_name
+        text email
+        bool is_active
+    }
+    SUBJECT {
+        int subject_id PK
+        text subject_name 
+    }
+    TUTOR_SUBJECT {
+        int tutor_id PK, FK
+        int subject_id PK, FK
+    }
+    STUDENT_RATE {
+        int rate_id PK
+        int student_id FK
+        numeric hourly_rate
+        date effective_from
+        date effective_to
+        text changed_by
+        time recorded_at
+    }
+    SESSION {
+        int session_id PK
+        int tutor_id FK
+        int subject_id FK
+        time starts_at
+        time ends_at
+        text status
+        text created_by
+        time created_at
+        jsonb progress_notes
+    }
+    SESSION_PARTICIPANT {
+        int session_id PK, FK
+        int student_id PK, FK
+        text attendance
+        int applied_rate_id FK
+        time recorded_at
+    }
+    SESSION_HISTORY {
+        bigint history_id PK
+        int session_id FK
+        text event_type
+        time old_starts_at
+        time new_starts_at
+        time old_ends_at
+        time new_ends_at
+        text old_status
+        text new_status
+        int old_tutor_id
+        int new_tutor_id
+        text changed_by
+        time changed_at
+        text reason
+    }
+
+    STUDENT ||--|{ STUDENT_GUARDIAN : "has"
+    GUARDIAN ||--|{ STUDENT_GUARDIAN : "cares for"
+    TUTOR ||--o{ TUTOR_SUBJECT : "is qualified in"
+    SUBJECT ||--o{ TUTOR_SUBJECT : "is taught by"
+    TUTOR ||--o{ SESSION : "delivers"
+    SUBJECT ||--o{ SESSION : "is the topic of"
+    STUDENT ||--|{ STUDENT_RATE : "is charged at"
+    SESSION ||--|{ SESSION_PARTICIPANT : "includes"
+    STUDENT ||--o{ SESSION_PARTICIPANT : "participates in"
+    STUDENT_RATE o|--o{ SESSION_PARTICIPANT : "is applied to"
+    SESSION ||--|{ SESSION_HISTORY : "has changes"
