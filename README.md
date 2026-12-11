@@ -32,8 +32,9 @@ The JDBC code lives in `java/`. `com.brightpath.db.Database` obtains connections
 from PostgreSQL's `PGSimpleDataSource`; the defaults match the Docker setup above
 and can be overridden with `BTP_DB_URL`, `BTP_DB_USER`, and `BTP_DB_PASSWORD`.
 
-The demo exercises full CRUD for `Student` and `Tutor` through the DAOs, cleaning up
-the rows it creates:
+`StudentDao` and `TutorDao` are the data-access interfaces; `JdbcStudentDao` and
+`JdbcTutorDao` are their JDBC implementations. The demo exercises full CRUD for
+both entities and cleans up the rows it creates:
 
 ```bash
 cd java

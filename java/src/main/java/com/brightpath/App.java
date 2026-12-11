@@ -1,5 +1,7 @@
 package com.brightpath;
 
+import com.brightpath.dao.JdbcStudentDao;
+import com.brightpath.dao.JdbcTutorDao;
 import com.brightpath.dao.StudentDao;
 import com.brightpath.dao.TutorDao;
 import com.brightpath.db.Database;
@@ -34,8 +36,8 @@ public final class App {
         Database database = Database.fromEnvironment();
         System.out.println("Connecting with PGSimpleDataSource: " + database.describe());
 
-        StudentDao students = new StudentDao(database);
-        TutorDao tutors = new TutorDao(database);
+        StudentDao students = new JdbcStudentDao(database);
+        TutorDao tutors = new JdbcTutorDao(database);
 
         try {
             demoStudents(students);
