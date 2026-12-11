@@ -1,36 +1,54 @@
 package com.brightpath.db;
 
+import org.postgresql.ds.PGSimpleDataSource;
+
+import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Creates JDBC connections from environment variables, with defaults that match
- * the README's Docker setup.
+ * Creates JDBC connections through PostgreSQL's {@link PGSimpleDataSource}.
+ *
+ * <p>Connection settings come from the environment, with defaults that match
+ * the README's Docker setup:
  *
  * <pre>
  *   BTP_DB_URL      jdbc:postgresql://localhost:5432/postgres
  *   BTP_DB_USER     postgres
  *   BTP_DB_PASSWORD lab
  * </pre>
+ *
+ * <p>Use {@link #fromEnvironment()} for the common case, or the constructor
+ * when the values are supplied by the caller (for example, a test harness).
+ * The returned {@link DataSource} is safe to keep for the life of the
+ * application; each {@link #connect()} call obtains a fresh connection.
  */
 public final class Database {
 
+    public static final String DEFAULT_URL =
+            "jdbc:postgresql://localhost:5432/postgres";
+    public static final String DEFAULT_USER = "postgres";
+    public static final String DEFAULT_PASSWORD = "lab";
+
+    private final PGSimpleDataSource dataSource;
     private final String url;
     private final String user;
-    private final String password;
 
     public Database(String url, String user, String password) {
+        PGSimpleDataSource ds = new PGSimpleDataSource();
+        ds.setURL(url);
+        ds.setUser(user);
+        ds.setPassword(password);
+        this.dataSource = ds;
         this.url = url;
         this.user = user;
-        this.password = password;
     }
 
     public static Database fromEnvironment() {
-        String url = env("BTP_DB_URL", "jdbc:postgresql://localhost:5432/postgres");
-        String user = env("BTP_DB_USER", "postgres");
-        String password = env("BTP_DB_PASSWORD", "lab");
-        return new Database(url, user, password);
+        return new Database(
+                env("BTP_DB_URL", DEFAULT_URL),
+                env("BTP_DB_USER", DEFAULT_USER),
+                env("BTP_DB_PASSWORD", DEFAULT_PASSWORD));
     }
 
     private static String env(String name, String fallback) {
@@ -38,8 +56,13 @@ public final class Database {
         return value == null || value.isBlank() ? fallback : value;
     }
 
+    /** The configured data source, for callers that need more than {@link #connect()}. */
+    public DataSource dataSource() {
+        return dataSource;
+    }
+
     public Connection connect() throws SQLException {
-        return DriverManager.getConnection(url, user, password);
+        return dataSource.getConnection();
     }
 
     public String describe() {

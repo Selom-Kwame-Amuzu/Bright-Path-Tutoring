@@ -26,6 +26,20 @@ Then connect with any client (psql, IntelliJ's database tool, DBeaver) to
 `localhost:5432`, user `postgres`, password `lab`. Load the CSV files with your
 client's import tool or with `\copy` in psql.
 
+## Java data-access layer
+
+The JDBC code lives in `java/`. `com.brightpath.db.Database` obtains connections
+from PostgreSQL's `PGSimpleDataSource`; the defaults match the Docker setup above
+and can be overridden with `BTP_DB_URL`, `BTP_DB_USER`, and `BTP_DB_PASSWORD`.
+
+The demo exercises full CRUD for `Student` and `Tutor` through the DAOs, cleaning up
+the rows it creates:
+
+```bash
+cd java
+mvn -q compile exec:java
+```
+
 ## What you hand in
 
 See the lab brief for the full list. In short:
