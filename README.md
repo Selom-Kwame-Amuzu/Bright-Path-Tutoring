@@ -28,10 +28,10 @@ client's import tool or with `\copy` in psql.
 
 ## Java data-access layer
 
-The JDBC code lives in `java/`. `com.brightpath.db.DatabaseDataSource` obtains
-connections from PostgreSQL's `PGSimpleDataSource` using the `DB_URL`, `DB_USER`,
-and `DB_PASSWORD` process environment variables. A `.env` file is not loaded
-automatically; configure these values in the environment used to launch the app.
+The JDBC code lives in `java/`. `com.brightpath.db.DatabaseDataSource` reads
+`DB_URL`, `DB_USER`, and `DB_PASSWORD` from the process environment when it
+creates the PostgreSQL data source. A `.env` file is not loaded automatically;
+configure these variables in the environment used to launch the app.
 
 `StudentDao` and `TutorDao` are the data-access interfaces; `JdbcStudentDao` and
 `JdbcTutorDao` are their JDBC implementations. The demo exercises full CRUD for
@@ -39,9 +39,12 @@ both entities and soft-deletes the temporary rows it creates. Deleted rows are
 retained for historical references and omitted from normal DAO reads. Additional
 features are described in [`EXTRA_FEATURES.md`](./EXTRA_FEATURES.md).
 
+Build with JDK 17 and Apache Maven 3.9.9.
+
 ```bash
 cd java
-mvn -q compile exec:java
+mvn -q test
+mvn -q -Dexec.mainClass=com.brightpath.App compile exec:java
 ```
 
 ## What you hand in

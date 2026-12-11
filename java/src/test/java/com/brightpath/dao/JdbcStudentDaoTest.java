@@ -16,22 +16,25 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class JdbcStudentDaoTest {
 
+    private DataSource dataSource;
     private Connection connection;
     private PreparedStatement statement;
     private JdbcStudentDao dao;
 
     @BeforeEach
     void setUp() throws SQLException {
-        DataSource dataSource = mock(DataSource.class);
+        dataSource = mock(DataSource.class);
         connection = mock(Connection.class);
         statement = mock(PreparedStatement.class);
         dao = new JdbcStudentDao(dataSource);
@@ -67,6 +70,31 @@ class JdbcStudentDaoTest {
     }
 
     @Test
+    void createRejectsInvalidNameBeforeAccessingDatabase() throws SQLException {
+        for (String fullName : new String[]{null, "", " \t\n", "A".repeat(201), "Name\nHere"}) {
+            assertThrows(IllegalArgumentException.class, () -> dao.create(fullName));
+        }
+
+        verify(dataSource, never()).getConnection();
+    }
+
+    @Test
+    void createFailureRetainsSqlExceptionCauseAndClosesResources() throws SQLException {
+        SQLException cause = new SQLException("database unavailable");
+        when(statement.executeQuery()).thenThrow(cause);
+
+        DataAccessException failure = assertThrows(
+                DataAccessException.class,
+                () -> dao.create("Valid Student")
+        );
+
+        assertEquals("Failed to create student.", failure.getMessage());
+        assertEquals(cause, failure.getCause());
+        verify(statement).close();
+        verify(connection).close();
+    }
+
+    @Test
     void findByIdReturnsEmptyForInactiveStudent() throws SQLException {
         ResultSet resultSet = mock(ResultSet.class);
         when(statement.executeQuery()).thenReturn(resultSet);
@@ -79,6 +107,20 @@ class JdbcStudentDaoTest {
         verify(connection).prepareStatement(sql.capture());
         assertTrue(sql.getValue().contains("WHERE student_id = ? AND is_active = TRUE"));
         verify(statement).setInt(1, 17);
+    }
+
+    @Test
+    void findByIdFailureIncludesStudentIdAndRetainsCause() throws SQLException {
+        SQLException cause = new SQLException("database unavailable");
+        when(dataSource.getConnection()).thenThrow(cause);
+
+        DataAccessException failure = assertThrows(
+                DataAccessException.class,
+                () -> dao.findById(17)
+        );
+
+        assertEquals("Failed to find student with ID 17.", failure.getMessage());
+        assertEquals(cause, failure.getCause());
     }
 
     @Test
@@ -108,6 +150,16 @@ class JdbcStudentDaoTest {
         verify(statement).setString(1, "Updated Student");
         verify(statement).setBoolean(2, true);
         verify(statement).setInt(3, 17);
+    }
+
+    @Test
+    void updateRejectsInvalidNameBeforeAccessingDatabase() throws SQLException {
+        for (String fullName : new String[]{null, "", " \t\n", "A".repeat(201), "Name\nHere"}) {
+            Student student = new Student(17, fullName, true, null);
+            assertThrows(IllegalArgumentException.class, () -> dao.update(student));
+        }
+
+        verify(dataSource, never()).getConnection();
     }
 
     @Test

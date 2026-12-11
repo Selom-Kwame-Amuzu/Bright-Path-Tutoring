@@ -33,7 +33,6 @@ public final class App {
             System.out.println("Demo completed successfully.");
         } catch (DataAccessException e) {
             System.err.println("Demo failed: " + e.getMessage());
-            e.printStackTrace(System.err);
             System.exit(1);
         }
     }

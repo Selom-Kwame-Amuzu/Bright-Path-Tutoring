@@ -2,7 +2,6 @@ package com.brightpath.ui;
 
 import java.util.List;
 
-/** Small dependency-free table / CSV renderer for the demo output. */
 public final class Table {
 
     private Table() {

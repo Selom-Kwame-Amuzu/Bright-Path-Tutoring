@@ -16,8 +16,11 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -107,10 +110,26 @@ class JdbcTutorDaoTest {
         ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         verify(connection).prepareStatement(sql.capture());
         assertTrue(sql.getValue().contains("WHERE tutor_id = ? AND is_active = TRUE"));
+        assertTrue(sql.getValue().contains("SET full_name = ?, email = ?"));
+        assertFalse(sql.getValue().contains("SET is_active"));
         verify(statement).setString(1, "Updated Tutor");
         verify(statement).setString(2, "updated@example.test");
-        verify(statement).setBoolean(3, true);
-        verify(statement).setInt(4, 23);
+        verify(statement).setInt(3, 23);
+        verify(statement, never()).setBoolean(anyInt(), anyBoolean());
+    }
+
+    @Test
+    void updateReturnsFalseForInactiveTutorWithoutReactivatingIt() throws SQLException {
+        when(statement.executeUpdate()).thenReturn(0);
+        Tutor inactiveTutor = new Tutor(23, "Updated Tutor", "updated@example.test", false);
+
+        assertFalse(dao.update(inactiveTutor));
+
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(connection).prepareStatement(sql.capture());
+        assertTrue(sql.getValue().contains("WHERE tutor_id = ? AND is_active = TRUE"));
+        assertFalse(sql.getValue().contains("SET is_active"));
+        verify(statement, never()).setBoolean(anyInt(), anyBoolean());
     }
 
     @Test

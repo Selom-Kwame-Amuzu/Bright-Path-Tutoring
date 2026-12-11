@@ -27,6 +27,15 @@ public final class JdbcTutorDao implements TutorDao {
         );
     }
 
+    private static Tutor map(ResultSet rs) throws SQLException {
+        return new Tutor(
+                rs.getInt("tutor_id"),
+                rs.getString("full_name"),
+                rs.getString("email"),
+                rs.getBoolean("is_active")
+        );
+    }
+
     @Override
     public Tutor create(String fullName, String email) {
         try (Connection conn = dataSource.getConnection();
@@ -87,8 +96,7 @@ public final class JdbcTutorDao implements TutorDao {
 
             ps.setString(1, tutor.fullName());
             ps.setString(2, tutor.email());
-            ps.setBoolean(3, tutor.active());
-            ps.setInt(4, tutor.tutorId());
+             ps.setInt(3, tutor.tutorId());
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
@@ -107,14 +115,5 @@ public final class JdbcTutorDao implements TutorDao {
         } catch (SQLException e) {
             throw new DataAccessException("Failed to deactivate tutor.", e);
         }
-    }
-
-    private static Tutor map(ResultSet rs) throws SQLException {
-        return new Tutor(
-                rs.getInt("tutor_id"),
-                rs.getString("full_name"),
-                rs.getString("email"),
-                rs.getBoolean("is_active")
-        );
     }
 }

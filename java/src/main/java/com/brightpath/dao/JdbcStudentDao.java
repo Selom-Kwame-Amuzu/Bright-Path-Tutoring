@@ -7,8 +7,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -18,17 +20,30 @@ import java.util.Optional;
  */
 public final class JdbcStudentDao implements StudentDao {
 
+    private static final int MAX_FULL_NAME_LENGTH = 200;
+
     private final DataSource dataSource;
 
     public JdbcStudentDao(DataSource dataSource) {
-        this.dataSource = java.util.Objects.requireNonNull(
+        this.dataSource = Objects.requireNonNull(
                 dataSource,
                 "dataSource must not be null"
         );
     }
 
+    private static Student map(ResultSet rs) throws SQLException {
+        return new Student(
+                rs.getInt("student_id"),
+                rs.getString("full_name"),
+                rs.getBoolean("is_active"),
+                rs.getObject("created_at", OffsetDateTime.class)
+        );
+    }
+
     @Override
     public Student create(String fullName) {
+        validateFullName(fullName);
+
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(StudentSql.INSERT)) {
 
@@ -57,7 +72,10 @@ public final class JdbcStudentDao implements StudentDao {
                 return rs.next() ? Optional.of(map(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
-            throw new DataAccessException("Failed to find student by ID.", e);
+            throw new DataAccessException(
+                    "Failed to find student with ID " + studentId + ".",
+                    e
+            );
         }
     }
 
@@ -81,16 +99,22 @@ public final class JdbcStudentDao implements StudentDao {
 
     @Override
     public boolean update(Student student) {
+        Objects.requireNonNull(student, "student must not be null");
+        validateFullName(student.fullName());
+
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(StudentSql.UPDATE)) {
 
             ps.setString(1, student.fullName());
-             ps.setBoolean(2, student.active());
-             ps.setInt(3, student.studentId());
+            ps.setBoolean(2, student.active());
+            ps.setInt(3, student.studentId());
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new DataAccessException("Failed to update student.", e);
+            throw new DataAccessException(
+                    "Failed to update student with ID " + student.studentId() + ".",
+                    e
+            );
         }
     }
 
@@ -103,16 +127,24 @@ public final class JdbcStudentDao implements StudentDao {
 
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
-            throw new DataAccessException("Failed to deactivate student.", e);
+            throw new DataAccessException(
+                    "Failed to deactivate student with ID " + studentId + ".",
+                    e
+            );
         }
     }
 
-    private static Student map(ResultSet rs) throws SQLException {
-        return new Student(
-                rs.getInt("student_id"),
-                rs.getString("full_name"),
-                rs.getBoolean("is_active"),
-                rs.getObject("created_at", java.time.OffsetDateTime.class)
-        );
+    private static void validateFullName(String fullName) {
+        if (fullName == null || fullName.isBlank()) {
+            throw new IllegalArgumentException("fullName must not be null or blank");
+        }
+        if (fullName.codePointCount(0, fullName.length()) > MAX_FULL_NAME_LENGTH) {
+            throw new IllegalArgumentException(
+                    "fullName must not exceed " + MAX_FULL_NAME_LENGTH + " characters"
+            );
+        }
+        if (fullName.codePoints().anyMatch(Character::isISOControl)) {
+            throw new IllegalArgumentException("fullName must not contain control characters");
+        }
     }
 }
